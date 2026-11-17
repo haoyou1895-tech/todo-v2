@@ -23,6 +23,8 @@ import {
 } from '../todo';
 import TodoForm from './TodoForm';
 import TodoList from './TodoList';
+import { useTheme } from './ThemeContext';
+import ThemeToggle from './ThemeToggle';
 
 export type Filter = 'all' | 'active' | 'done';
 
@@ -44,6 +46,13 @@ function filterTodos(todos: readonly Todo[], filter: Filter): Todo[] {
 }
 
 export default function TodoApp() {
+  /**
+   * W12：TodoApp 是 Context 的第二个消费者。
+   * 它要从主题里拿到的不是「颜色」（颜色交给 CSS 变量），而是「文案要写深色还是浅色」——
+   * 这是渲染逻辑，CSS 做不到，只能由组件读 Context 决定。
+   */
+  const { theme } = useTheme();
+
   // 惰性初始化：只在首次挂载时读一次 localStorage。
   // 写成 useState(parseStoredTodos(localStorage.getItem(...))) 会在每次渲染都解析一遍 JSON，
   // 结果被丢掉，纯属白跑（这是 AI 写 React 时最常见的性能写法错误之一）。
@@ -114,7 +123,18 @@ export default function TodoApp() {
 
   return (
     <div className="todo-app">
-      <h1 className="todo-app__title">Todo 列表 · V4.0 React</h1>
+      <header className="todo-app__header">
+        <h1 className="todo-app__title">Todo 列表 · V4.0 React</h1>
+        <ThemeToggle />
+      </header>
+
+      {/*
+        这行不参与配色，只用来「把 Context 的值显性化」：
+        截图时能一眼看出 theme 真的被读到了，而不是碰巧 CSS 变量生效。
+      */}
+      <p className="todo-app__theme-hint">
+        当前主题：{theme === 'dark' ? '深色 dark' : '浅色 light'}（由 Context 提供，未经过任何 props）
+      </p>
 
       <TodoForm onAdd={handleAdd} inputRef={inputRef} />
 

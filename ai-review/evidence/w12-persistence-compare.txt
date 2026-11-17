@@ -1,0 +1,51 @@
+
+===== 场景一：存储里是一条合法任务（localStorage.todos = [{"id":1,"text":"测试任务","completed":false}]）=====
+-- 靶子（两个 Effect）
+   render#0  todos=[]
+   effect 写：localStorage <- []
+   render#1  todos=[{"id":1,"text":"测试任务","completed":false}]
+   effect 写：localStorage <- 原数据（晚了一步）
+   写入历史：["[]","[{\"id\":1,\"text\":\"测试任务\",\"completed\":false}]"]
+   最终存储：[{"id":1,"text":"测试任务","completed":false}]
+-- 修复版（惰性初始化 + 单 Effect）
+   render#0  todos=[{"id":1,"text":"测试任务","completed":false}]  （惰性初始化，首帧即正确）
+   effect 写：localStorage <- [{"id":1,"text":"测试任务","completed":false}]
+   写入历史：["[{\"id\":1,\"text\":\"测试任务\",\"completed\":false}]"]
+   最终存储：[{"id":1,"text":"测试任务","completed":false}]
+
+===== 场景二：存储里是损坏的 JSON（localStorage.todos = {坏数据）=====
+-- 靶子（两个 Effect）
+   render#0  todos=[]
+   抛错：SyntaxError Expected property name or '}' in JSON at position 1 (line 1 column 2)
+   写入历史：[]
+   最终存储：{坏数据
+   结果：组件抛错 → 页面白屏（SyntaxError）
+-- 修复版（惰性初始化 + 单 Effect）
+   render#0  todos=[]  （惰性初始化，首帧即正确）
+   effect 写：localStorage <- []
+   写入历史：["[]"]
+   最终存储：[]
+
+===== 场景三：存储里是合法 JSON 但不是数组（localStorage.todos = {"a":1}）=====
+-- 靶子（两个 Effect）
+   render#0  todos=[]
+   effect 写：localStorage <- []
+   render#1  todos={"a":1}
+   effect 写：localStorage <- 原数据（晚了一步）
+   写入历史：["[]","{\"a\":1}"]
+   最终存储：{"a":1}
+-- 修复版（惰性初始化 + 单 Effect）
+   render#0  todos=[]  （惰性初始化，首帧即正确）
+   effect 写：localStorage <- []
+   写入历史：["[]"]
+   最终存储：[]
+
+===== 断言 =====
+PASS  靶子：首帧会把空数组写进存储（中间态覆盖）  → 第一次写入=[]
+PASS  修复版：首次写入就是原数据，不存在空数组中间态  → 写入历史=["[{\"id\":1,\"text\":\"测试任务\",\"completed\":false}]"]
+PASS  靶子：遇到损坏 JSON 直接抛错（SyntaxError）  → JSON.parse 无 try-catch
+PASS  修复版：损坏 JSON 回退空数组，不抛错  → 最终存储被清成 []（脏数据主动清掉，符合预期）
+PASS  靶子：非数组 JSON 会被原样塞进 state  → todos={"a":1} → 渲染 todos.map 时崩
+PASS  修复版：非数组 JSON 被挡在 state 之外  → todos=[]
+
+结果：6 项断言全部通过

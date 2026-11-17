@@ -8,28 +8,109 @@
   <link rel="icon" href="data:," />
   <title>Todo 列表 · V4.0 React 重构版</title>
   <style>
+    /*
+      W12：配色从「12 处硬编码的十六进制」收成一组 CSS 变量。
+      为什么要这么改：主题切换如果靠 JS 给每个元素改 style，等于把「配色」这件事
+      从 CSS 搬进 JS，每加一个组件就得记得在切换逻辑里补一处，早晚漏一个。
+      变量化的写法把「当前是什么主题」压缩成 html 上的一个属性，
+      配色差异全部留在 CSS 里 —— JS 只负责改 data-theme，不知道任何颜色。
+    */
+    :root {
+      --bg-page: #f5f6f8;
+      --bg-card: #ffffff;
+      --bg-soft: #f0f2f5;
+      --bg-item: #fafafa;
+      --bg-btn: #ffffff;
+      --text-main: #333333;
+      --text-sub: #555555;
+      --text-muted: #999999;
+      --border: #d9d9d9;
+      --border-soft: #e0e0e0;
+      --accent: #4a90e2;
+      --accent-hover: #3a7bc8;
+      --accent-text: #ffffff;
+      --danger: #e74c3c;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    /*
+      深色不是「把浅色反过来」：纯黑底 + 纯白字对比过强，长时间看反而累。
+      底色抬到 #14161a、正文降到 #e6e8eb，同时把强调色提亮一档 ——
+      同一个蓝 #4a90e2 放在深底上会显得发闷，这不是审美问题，是对比度问题。
+    */
+    html[data-theme='dark'] {
+      --bg-page: #14161a;
+      --bg-card: #1e2228;
+      --bg-soft: #262b33;
+      --bg-item: #252a31;
+      --bg-btn: #2a2f37;
+      --text-main: #e6e8eb;
+      --text-sub: #b6bcc6;
+      --text-muted: #7d8592;
+      --border: #333a44;
+      --border-soft: #2c323b;
+      --accent: #5b9df0;
+      --accent-hover: #7ab0f5;
+      --accent-text: #ffffff;
+      --danger: #f0705f;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
       padding: 40px 16px;
       font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
-      background: #f5f6f8;
-      color: #333;
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: background 0.25s, color 0.25s;
     }
 
     .todo-app {
       max-width: 480px;
       margin: 0 auto;
       padding: 24px;
-      background: #fff;
+      background: var(--bg-card);
       border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--shadow);
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+
+    .todo-app__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
     }
 
     .todo-app__title {
-      margin: 0 0 20px;
+      margin: 0;
       font-size: 20px;
+    }
+
+    .theme-toggle {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text-sub);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .todo-app__theme-hint {
+      margin: 0 0 18px;
+      font-size: 12px;
+      color: var(--text-muted);
       text-align: center;
     }
 
@@ -43,26 +124,30 @@
       flex: 1;
       padding: 10px 12px;
       font-size: 15px;
-      border: 1px solid #d9d9d9;
+      color: var(--text-main);
+      background: var(--bg-btn);
+      border: 1px solid var(--border);
       border-radius: 8px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, background 0.25s, color 0.25s;
     }
 
-    .todo-input-area__input:focus { border-color: #4a90e2; }
+    .todo-input-area__input::placeholder { color: var(--text-muted); }
+
+    .todo-input-area__input:focus { border-color: var(--accent); }
 
     .todo-input-area__btn {
       padding: 10px 20px;
       font-size: 15px;
-      color: #fff;
-      background: #4a90e2;
+      color: var(--accent-text);
+      background: var(--accent);
       border: none;
       border-radius: 8px;
       cursor: pointer;
       transition: background 0.2s;
     }
 
-    .todo-input-area__btn:hover { background: #3a7bc8; }
+    .todo-input-area__btn:hover { background: var(--accent-hover); }
 
     .todo-filter {
       display: flex;
@@ -74,20 +159,20 @@
       flex: 1;
       padding: 6px 0;
       font-size: 13px;
-      color: #555;
-      background: #f0f2f5;
-      border: 1px solid #e0e0e0;
+      color: var(--text-sub);
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
       border-radius: 6px;
       cursor: pointer;
       transition: all 0.2s;
     }
 
-    .todo-filter__btn:hover { border-color: #4a90e2; color: #4a90e2; }
+    .todo-filter__btn:hover { border-color: var(--accent); color: var(--accent); }
 
     .todo-filter__btn.is-active {
-      background: #4a90e2;
-      border-color: #4a90e2;
-      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
     }
 
     .todo-list { margin: 0; padding: 0; list-style: none; }
@@ -100,11 +185,12 @@
       margin-bottom: 8px;
       font-size: 15px;
       line-height: 1.5;
-      background: #fafafa;
-      border-left: 3px solid #4a90e2;
+      background: var(--bg-item);
+      border-left: 3px solid var(--accent);
       border-radius: 6px;
       cursor: pointer;
       word-break: break-all;
+      transition: background 0.25s;
     }
 
     .todo-list__item.done { opacity: 0.55; }
@@ -114,7 +200,7 @@
     .todo-list__empty {
       padding: 16px 0;
       font-size: 13px;
-      color: #999;
+      color: var(--text-muted);
       text-align: center;
     }
 
@@ -128,16 +214,26 @@
       height: 22px;
       font-size: 13px;
       line-height: 1;
-      color: #999;
-      background: #fff;
-      border: 1px solid #e0e0e0;
+      color: var(--text-muted);
+      background: var(--bg-btn);
+      border: 1px solid var(--border-soft);
       border-radius: 50%;
       cursor: pointer;
+      transition: all 0.2s;
     }
 
-    .todo-list__edit:hover { color: #fff; background: #4a90e2; border-color: #4a90e2; }
+    .todo-list__edit:hover { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
 
-    .todo-list__del:hover { color: #fff; background: #e74c3c; border-color: #e74c3c; }
+    .todo-list__del:hover { color: var(--accent-text); background: var(--danger); border-color: var(--danger); }
+
+    /*
+      无障碍 + 截图稳定性：系统开了「减少动态效果」时关掉全部 transition。
+      顺带解决一个验证据的麻烦 —— 截图如果卡在 0.25s 过渡中间，
+      会拍到半深不深的背景，看起来像是主题没切干净。
+    */
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 
@@ -146,8 +242,10 @@
     W11：这一整块按钮和列表从 HTML 里消失了，只剩一个挂载点。
     以前这些节点是「我写死在 HTML 里、再用 JS 去改」；
     现在 DOM 由 React 按 State 生成，HTML 只负责提供容器和样式。
+    W12：配色也搬进了变量，JS 只需要往 <html> 写一个 data-theme。
   -->
   <div id="root"></div>
 
   <script type="module" src="/src/main.tsx"></script>
 </body>
+</html>

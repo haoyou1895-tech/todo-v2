@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import TodoApp from './components/TodoApp';
+import { ThemeProvider } from './components/ThemeContext';
 
 /**
  * W11：入口文件从 main.ts 变成 main.tsx。
@@ -19,6 +20,13 @@ if (rootElement === null) {
 createRoot(rootElement).render(
   // StrictMode 在开发环境会把 render 和 updater 各跑两遍，专门用来暴露「副作用写在 render 里」的代码
   <StrictMode>
-    <TodoApp />
+    {/*
+      W12：Provider 放在最外层，TodoApp 内部任何层级都能通过 useTheme() 取到主题。
+      注意 Provider 包在 StrictMode 里面 —— 这样它的 Effect 也会被双跑一遍，
+      正好用来证明「写 localStorage 是幂等的」：同一份 theme 写两次，结果不会变。
+    */}
+    <ThemeProvider>
+      <TodoApp />
+    </ThemeProvider>
   </StrictMode>,
 );

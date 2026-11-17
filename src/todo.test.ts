@@ -174,6 +174,16 @@ describe('todosFromUnknown：localStorage 脏数据校验', () => {
     expect(parseStoredTodos('{坏数据')).toEqual([]);
     expect(parseStoredTodos(null)).toEqual([]);
   });
+
+  // W12 补的三条：合法 JSON、但不是数组。
+  // 损坏的 JSON 会被 try-catch 拦住，而「能解析成功、结构却不对」的 JSON
+  // 根本不进 catch —— 它是最容易漏的一类脏数据：对象、数字、字符串都能被 JSON.parse 接受。
+  test('合法 JSON 但不是数组时，回退空数组（W12 补）', () => {
+    expect(parseStoredTodos('{"a":1}')).toEqual([]); // 对象：直接 .map 会报 "not a function"
+    expect(parseStoredTodos('123')).toEqual([]); // 数字
+    expect(parseStoredTodos('"todo"')).toEqual([]); // 字符串（有 length、能被 for 遍历，最阴）
+    expect(parseStoredTodos('null')).toEqual([]); // 字面量 null：JSON.parse('null') 不抛错
+  });
 });
 
 describe('removeTodo', () => {
