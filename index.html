@@ -227,6 +227,112 @@
     .todo-list__del:hover { color: var(--accent-text); background: var(--danger); border-color: var(--danger); }
 
     /*
+      W13：顶部导航 + 页面卡片。
+      导航的配色同样只读变量，不写死颜色 —— 否则深色主题下它会变成一块亮斑。
+      is-active 由 NavLink 的 isActive 驱动，不用 JS 手动比对 pathname。
+    */
+    .app-nav {
+      display: flex;
+      gap: 8px;
+      max-width: 480px;
+      margin: 0 auto 16px;
+    }
+
+    .app-nav__link {
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--text-sub);
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .app-nav__link:hover { color: var(--accent); border-color: var(--accent); }
+
+    .app-nav__link.is-active {
+      color: var(--accent-text);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .page-card {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      background: var(--bg-card);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      transition: background 0.25s, box-shadow 0.25s;
+    }
+
+    .page-card__title { margin: 0 0 8px; font-size: 20px; }
+
+    .page-card__theme-hint {
+      margin: 0 0 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .page-card__desc {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text-sub);
+    }
+
+    .page-card__list {
+      margin: 0 0 18px;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.95;
+      color: var(--text-sub);
+    }
+
+    .page-card__cta {
+      display: inline-block;
+      padding: 10px 18px;
+      font-size: 14px;
+      color: var(--accent-text);
+      background: var(--accent);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .page-card__cta:hover { background: var(--accent-hover); }
+
+    .page-card__foot {
+      margin: 18px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .page-card__foot a { color: var(--accent); }
+
+    .page-card--404 { text-align: center; }
+
+    .page-card__code {
+      margin: 0 0 4px;
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--accent);
+    }
+
+    .page-card__path { color: var(--danger); }
+
+    code {
+      padding: 1px 5px;
+      font-family: "JetBrains Mono", Consolas, ui-monospace, monospace;
+      font-size: 12.5px;
+      color: var(--text-main);
+      background: var(--bg-soft);
+      border-radius: 4px;
+    }
+
+    /*
       无障碍 + 截图稳定性：系统开了「减少动态效果」时关掉全部 transition。
       顺带解决一个验证据的麻烦 —— 截图如果卡在 0.25s 过渡中间，
       会拍到半深不深的背景，看起来像是主题没切干净。

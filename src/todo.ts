@@ -15,6 +15,14 @@ export interface Todo {
   readonly completed: boolean;
 }
 
+/**
+ * 筛选状态的三态。
+ * W13 之前它住在 TodoApp 里，被 TodoList 反向 import（import type { Filter } from './TodoApp'）——
+ * 组件依赖根组件，方向是反的。把根组件搬进 pages/ 时这条隐式契约当场断掉，
+ * 于是一并搬到业务层：筛选是「业务语义」，不是某个组件私有的东西。
+ */
+export type Filter = 'all' | 'active' | 'done';
+
 /** 业务规则：单条任务文本上限（含两端空白之前判断），超长视为无效输入 */
 export const MAX_TEXT_LENGTH = 100;
 

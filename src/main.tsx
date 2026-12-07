@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import TodoApp from './components/TodoApp';
+import App from './App';
 import { ThemeProvider } from './components/ThemeContext';
 
 /**
@@ -26,7 +26,9 @@ createRoot(rootElement).render(
       正好用来证明「写 localStorage 是幂等的」：同一份 theme 写两次，结果不会变。
     */}
     <ThemeProvider>
-      <TodoApp />
+      {/* W13：Provider 仍然在最外层，App 内部是 BrowserRouter + Routes。
+          顺序不能反 —— 反了的话 Provider 会被包在路由里面，切页就等于换了一个 Provider。 */}
+      <App />
     </ThemeProvider>
   </StrictMode>,
 );

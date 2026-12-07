@@ -1,7 +1,7 @@
 /**
- * W11 实验 · 应用根组件
+ * W13 实验 · /todos 路由对应的页面组件（原 App 根组件迁入 pages/）
  *
- * 一段话讲清 V4.0 的架构：状态只有两份（todos / filter），都住在 TodoApp 里；
+ * 一段话讲清 V4.0 的架构：状态只有两份（todos / filter），都住在 TodoPage 里；
  * 数据一路向下传（props），事件一路向上抛（callback），中间没有任何组件自己去摸 DOM。
  *
  * 三条从 W9/W10 继承下来的约束没有被 React 冲掉：
@@ -19,14 +19,13 @@ import {
   removeTodo,
   toggleTodo,
   updateTodo,
+  type Filter,
   type Todo,
 } from '../todo';
-import TodoForm from './TodoForm';
-import TodoList from './TodoList';
-import { useTheme } from './ThemeContext';
-import ThemeToggle from './ThemeToggle';
-
-export type Filter = 'all' | 'active' | 'done';
+import TodoForm from '../components/TodoForm';
+import TodoList from '../components/TodoList';
+import { useTheme } from '../components/ThemeContext';
+import ThemeToggle from '../components/ThemeToggle';
 
 const STORAGE_KEY = 'todos';
 
@@ -45,7 +44,7 @@ function filterTodos(todos: readonly Todo[], filter: Filter): Todo[] {
   return todos.filter((t) => !t.completed);
 }
 
-export default function TodoApp() {
+export default function TodoPage() {
   /**
    * W12：TodoApp 是 Context 的第二个消费者。
    * 它要从主题里拿到的不是「颜色」（颜色交给 CSS 变量），而是「文案要写深色还是浅色」——

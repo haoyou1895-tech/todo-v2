@@ -6,8 +6,7 @@
  * totalCount 是为了区分「一条都没有」和「筛出来一条都没有」—— 这两种空白对用户的意义完全不同。
  */
 
-import type { Todo } from '../todo';
-import type { Filter } from './TodoApp';
+import type { Filter, Todo } from '../todo';
 import TodoItem from './TodoItem';
 
 interface TodoListProps {
