@@ -12,6 +12,7 @@
 
 import { Link } from 'react-router-dom';
 import { useTheme } from '../components/ThemeContext';
+import { PATHS } from '../routes';
 
 export default function HomePage() {
   const { theme } = useTheme();
@@ -38,7 +39,7 @@ export default function HomePage() {
       </ul>
 
       {/* 站内跳转用 Link：只换 URL 与视图，不整页刷新 */}
-      <Link className="page-card__cta" to="/todos">
+      <Link className="page-card__cta" to={PATHS.todos}>
         进入 Todo 页面 →
       </Link>
 

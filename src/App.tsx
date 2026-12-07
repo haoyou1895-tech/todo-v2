@@ -16,6 +16,7 @@ import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import TodoPage from './pages/TodoPage';
 import NotFoundPage from './pages/NotFoundPage';
+import { PATHS } from './routes';
 
 export default function App() {
   return (
@@ -23,17 +24,17 @@ export default function App() {
       {/* 导航：站内跳转一律 NavLink，靠 isActive 拿到当前匹配状态 */}
       <nav className="app-nav">
         {/* to="/" 必须加 end，否则它会匹配所有以 / 开头的路径，永远处于高亮态 */}
-        <NavLink className={({ isActive }) => (isActive ? 'app-nav__link is-active' : 'app-nav__link')} to="/" end>
+        <NavLink className={({ isActive }) => (isActive ? 'app-nav__link is-active' : 'app-nav__link')} to={PATHS.home} end>
           首页
         </NavLink>
-        <NavLink className={({ isActive }) => (isActive ? 'app-nav__link is-active' : 'app-nav__link')} to="/todos">
+        <NavLink className={({ isActive }) => (isActive ? 'app-nav__link is-active' : 'app-nav__link')} to={PATHS.todos}>
           Todo 列表
         </NavLink>
       </nav>
 
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/todos" element={<TodoPage />} />
+        <Route path={PATHS.home} element={<HomePage />} />
+        <Route path={PATHS.todos} element={<TodoPage />} />
         {/* 兜底：没有这一条，未知路径会渲染成空白页且控制台不报错 */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

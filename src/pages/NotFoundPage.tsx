@@ -11,6 +11,7 @@
  */
 
 import { NavLink, useLocation } from 'react-router-dom';
+import { PATHS } from '../routes';
 
 export default function NotFoundPage() {
   const { pathname } = useLocation();
@@ -22,7 +23,7 @@ export default function NotFoundPage() {
       <p className="page-card__desc">
         你访问的是 <code className="page-card__path">{pathname}</code>，但路由里只有 <code>/</code> 与 <code>/todos</code>。
       </p>
-      <NavLink className="page-card__cta" to="/">
+      <NavLink className="page-card__cta" to={PATHS.home}>
         回到首页
       </NavLink>
     </section>
