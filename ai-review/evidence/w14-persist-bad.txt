@@ -1,0 +1,17 @@
+步骤 1　/todos 加「任务A」
+  页面列表 = ["任务A-写周报"]
+  localStorage = [{"id":1796711507751,"text":"任务A-写周报","completed":false}]
+
+步骤 2　切到 /archive（演示页，什么都没加）
+  页面列表 = []
+  localStorage = []
+
+步骤 3　在 /archive 加「任务B」
+  页面列表 = ["任务B-归档一条"]
+  localStorage = [{"id":1796711508028,"text":"任务B-归档一条","completed":false}]
+
+步骤 4　回到 /todos（这是关键：TodoPage 重新挂载，会从 localStorage 惰性初始化）
+  页面列表 = ["任务B-归档一条"]
+  localStorage = [{"id":1796711508028,"text":"任务B-归档一条","completed":false}]
+
+结论：任务A 被任务B 覆盖了 —— 演示页把正式页的数据冲掉了
