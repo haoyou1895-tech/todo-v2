@@ -1,31 +1,23 @@
 /**
- * W13 实验 · /todos 路由对应的页面组件（原 App 根组件迁入 pages/）
+ * W14 实验 · /todos 路由对应的页面组件
  *
- * 一段话讲清 V4.0 的架构：状态只有两份（todos / filter），都住在 TodoPage 里；
- * 数据一路向下传（props），事件一路向上抛（callback），中间没有任何组件自己去摸 DOM。
+ * 本周它被「削」了一次：原来住在这里的 add / toggle / remove 三件事搬进了 hooks/useTodos.ts，
+ * 页面只剩三个职责 ——
+ * 1. 决定初始值从哪来（localStorage）并负责写回（持久化是页面级决定，不进 Hook）；
+ * 2. 保存 filter 这个纯 UI 状态；
+ * 3. 把 Hook 返回的东西接到组件上。
  *
- * 三条从 W9/W10 继承下来的约束没有被 React 冲掉：
- * 1. 业务规则仍然只在 todo.ts 那组纯函数里 —— 组件只负责「什么时候调」，不负责「怎么判」。
- *    所以 W9 手写的 33 条测试一行都不用改，这就是轨道 A 能复用的根本原因。
- * 2. 不可变更新仍然由纯函数保证（返回值是新数组），组件里没有一处 push / splice。
- * 3. 脏数据入口仍然是 localStorage，仍然走 parseStoredTodos 逐条校验，坏数据进不了 State。
+ * 三条从 W9 起就没变过的约束照旧：业务规则只在 todo.ts；不可变更新由纯函数保证；
+ * 脏数据只从 parseStoredTodos 进来。
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  addTodo,
-  nextTodoId,
-  parseStoredTodos,
-  removeTodo,
-  toggleTodo,
-  updateTodo,
-  type Filter,
-  type Todo,
-} from '../todo';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { parseStoredTodos, type Filter, type Todo } from '../todo';
 import TodoForm from '../components/TodoForm';
 import TodoList from '../components/TodoList';
 import { useTheme } from '../components/ThemeContext';
 import ThemeToggle from '../components/ThemeToggle';
+import { useTodos } from '../hooks/useTodos';
 
 const STORAGE_KEY = 'todos';
 
@@ -36,7 +28,7 @@ function isFilter(value: string): value is Filter {
 /**
  * 按筛选条件派生可见列表。
  * 刻意不把「可见列表」也放进 State —— 它是 todos + filter 的派生值，
- * 存一份就等于给自己留一条「两份数据不同步」的后路（V3 里 render() 每次重算，同理）。
+ * 存一份就等于给自己留一条「两份数据不同步」的后路。
  */
 function filterTodos(todos: readonly Todo[], filter: Filter): Todo[] {
   if (filter === 'all') return [...todos];
@@ -46,19 +38,19 @@ function filterTodos(todos: readonly Todo[], filter: Filter): Todo[] {
 
 export default function TodoPage() {
   /**
-   * W12：TodoApp 是 Context 的第二个消费者。
-   * 它要从主题里拿到的不是「颜色」（颜色交给 CSS 变量），而是「文案要写深色还是浅色」——
-   * 这是渲染逻辑，CSS 做不到，只能由组件读 Context 决定。
+   * W12：TodoPage 是 Context 的第二个消费者。
+   * 它要从主题里拿到的不是「颜色」（颜色交给 CSS 变量），而是「文案要写深色还是浅色」。
    */
   const { theme } = useTheme();
 
   // 惰性初始化：只在首次挂载时读一次 localStorage。
-  // 写成 useState(parseStoredTodos(localStorage.getItem(...))) 会在每次渲染都解析一遍 JSON，
-  // 结果被丢掉，纯属白跑（这是 AI 写 React 时最常见的性能写法错误之一）。
-  const [todos, setTodos] = useState<Todo[]>(() => parseStoredTodos(localStorage.getItem(STORAGE_KEY)));
+  // 传函数进去，Hook 内部的 useState 会把它当 lazy initializer，而不是当成一个在渲染里算出来的值。
+  const { todos, addTodo, toggleTodo, removeTodo, updateTodo } = useTodos(() =>
+    parseStoredTodos(localStorage.getItem(STORAGE_KEY)),
+  );
+
   const [filter, setFilter] = useState<Filter>('all');
-  // 添加成功后把光标送回输入框。
-  // 这件事用 ref 做，不用 document.getElementById —— 功能留着，写法换掉。
+  // 添加成功后把光标送回输入框。这件事用 ref 做，不用 document.getElementById。
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   // 副作用只放在这里：State 变了才写盘。绝不在 render 里写 localStorage。
@@ -67,63 +59,79 @@ export default function TodoPage() {
   }, [todos]);
 
   /**
-   * 添加：这里有意用「先算 next 再 set」，而不是 setTodos(prev => ...)。
-   * 因为表单需要知道「这条到底有没有加进去」才能决定要不要清空输入框，
-   * 而 updater 是纯函数、不允许产生副作用，也拿不到返回值。
-   * 代价是这个函数依赖 todos，不能塞进空依赖的 useCallback —— 取舍写在记录里了。
+   * 「改」这个动作要读「这条现在写的是什么」，才能作为 prompt 的默认值。
+   * 最直接的写法是依赖 todos：useCallback((id) => {...}, [todos])。
+   * 但那样每加一条任务，handleEdit 就是新函数 —— 传给 TodoItem 的 onEdit 也跟着变，
+   * React.memo 判不等，列表里所有已存在的项全部重渲染。加一条任务重渲染 200 条，这就是代价。
+   * 所以用一份 ref 镜像换空依赖：引用永远稳定，需要当前值时读 ref.current。
+   * （这和 Hook 里那个 latest 是同一个手法，只是这次是在页面层。）
    */
+  const todosRef = useRef<Todo[]>(todos);
+  useEffect(() => {
+    todosRef.current = todos;
+  }, [todos]);
+
   const handleAdd = useCallback(
     (text: string): boolean => {
-      const next = addTodo(todos, text, nextTodoId(todos));
-      if (next.length === todos.length) return false;
-
-      setTodos(next);
-      inputRef.current?.focus();
-      return true;
+      const ok = addTodo(text);
+      if (ok) inputRef.current?.focus();
+      return ok;
     },
-    [todos],
+    [addTodo],
   );
-
-  // 切换 / 删除只依赖 prev，所以可以放心用函数式更新 + 空依赖。
-  // 这样传给 TodoItem 的引用永远稳定，React.memo 才真的有意义（否则 memo 等于没写）。
-  const handleToggle = useCallback((id: number) => {
-    setTodos((prev) => toggleTodo(prev, id));
-  }, []);
-
-  const handleRemove = useCallback((id: number) => {
-    setTodos((prev) => removeTodo(prev, id));
-  }, []);
 
   const handleEdit = useCallback(
     (id: number) => {
-      const current = todos.find((t) => t.id === id);
+      const current = todosRef.current.find((t) => t.id === id);
       if (current === undefined) return;
 
-      // 改内容的写法：调 updateTodo 原地替换。
-      // 【教训】原先是「删旧 + 按原 id 加新」，配一句 `if (next.length === todos.length) return;`
-      // 想表达「长度没变 = 输入非法」。可删一条 -1、加一条 +1，合法输入时长度恰好又回到原值 ——
-      // 于是合法输入被判成非法直接 return（改了不生效），
-      // 而非法输入时长度是 n-1，反而通过守卫写盘，等于把这条任务删掉。
-      // 修改操作本来就没有长度变化，不该用长度当成功信号。
       const input = window.prompt('修改任务内容', current.text);
       if (input === null) return; // 点了取消
 
-      const next = updateTodo(todos, id, input);
-      const updated = next.find((t) => t.id === id);
-      // 文本没变 = 输入非法（空 / 超长 / 没改动），不写盘，保持原状。
-      if (updated === undefined || updated.text === current.text) return;
-
-      setTodos(next);
+      // 成败判定交给业务层（文本没变 = 输入非法），页面不自己判长度、不自己比文本
+      updateTodo(id, input);
     },
-    [todos],
+    [updateTodo],
   );
 
-  const visible = filterTodos(todos, filter);
+  /**
+   * W14 优化：这两个包装函数存在的唯一原因是「让 memo 判得出相等」。
+   *
+   * 直接把 Hook 的 toggleTodo 传下去其实已经够稳（Hook 里是空依赖 useCallback），
+   * 但一旦在 JSX 里写成 onToggle={(id) => toggleTodo(id)}，每次渲染都会造一个新函数，
+   * TodoItem 的 props 全部判不等 —— memo 直接失效（这就是上面 lifted 那一组 15 次的来源）。
+   * 所以内联箭头必须搬到外面，用 useCallback 把引用钉住。
+   * 依赖写 toggleTodo / removeTodo，不是空数组：它们万一变了，这里的包装也得跟着变。
+   */
+  const handleToggle = useCallback(
+    (id: number) => {
+      toggleTodo(id);
+    },
+    [toggleTodo],
+  );
+
+  const handleRemove = useCallback(
+    (id: number) => {
+      removeTodo(id);
+    },
+    [removeTodo],
+  );
+
+  /**
+   * useMemo：缓存「筛选结果」，只有 todos 或 filter 变了才重算。
+   *
+   * 诚实地说，在这一版代码里它的收益接近 0 —— 因为 TodoItem 已经是 memo，
+   * 判断重不重渲染看的是每个 todo 对象的引用，不是数组的引用；
+   * 复不复用这个数组，对列表节点的开销没有影响。
+   * 留着它的理由不是性能，是语义：派生值不该在每次渲染都重新建一个新数组。
+   * 这条判断写在记录里了，免得下次有人以为「加了 useMemo 就更快了」。
+   */
+  const visible = useMemo(() => filterTodos(todos, filter), [todos, filter]);
 
   return (
     <div className="todo-app">
       <header className="todo-app__header">
-        <h1 className="todo-app__title">Todo 列表 · V4.0 React</h1>
+        <h1 className="todo-app__title">Todo 列表 · V4.0</h1>
         <ThemeToggle />
       </header>
 

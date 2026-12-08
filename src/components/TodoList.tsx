@@ -15,7 +15,8 @@ interface TodoListProps {
   readonly totalCount: number;
   readonly onToggle: (id: number) => void;
   readonly onRemove: (id: number) => void;
-  readonly onEdit: (id: number) => void;
+  /** W14：可选 —— 不给就不渲染「改」按钮，见 TodoItem 里的注释 */
+  readonly onEdit?: (id: number) => void;
 }
 
 function emptyText(filter: Filter, totalCount: number): string {

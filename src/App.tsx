@@ -15,6 +15,7 @@
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import TodoPage from './pages/TodoPage';
+import ArchivePage from './pages/ArchivePage';
 import NotFoundPage from './pages/NotFoundPage';
 import { PATHS } from './routes';
 
@@ -30,11 +31,16 @@ export default function App() {
         <NavLink className={({ isActive }) => (isActive ? 'app-nav__link is-active' : 'app-nav__link')} to={PATHS.todos}>
           Todo 列表
         </NavLink>
+        {/* W14：第三个导航项。加在导航里而不是只给个 URL，是为了让「两页状态互不干扰」能被点出来验证 */}
+        <NavLink className={({ isActive }) => (isActive ? 'app-nav__link is-active' : 'app-nav__link')} to={PATHS.archive}>
+          归档区
+        </NavLink>
       </nav>
 
       <Routes>
         <Route path={PATHS.home} element={<HomePage />} />
         <Route path={PATHS.todos} element={<TodoPage />} />
+        <Route path={PATHS.archive} element={<ArchivePage />} />
         {/* 兜底：没有这一条，未知路径会渲染成空白页且控制台不报错 */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

@@ -12,4 +12,6 @@
 export const PATHS = {
   home: '/',
   todos: '/todos',
+  /** W14 新增：演示页，用来验证「同一个 Hook 两次调用 = 两份独立状态」 */
+  archive: '/archive',
 } as const;

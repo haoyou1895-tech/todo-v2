@@ -34,6 +34,9 @@ export default function HomePage() {
           <code>/todos</code> → Todo 页面（原 App 根组件整体迁入，状态与 localStorage 持久化原样保留）
         </li>
         <li>
+          <code>/archive</code> → 归档演示页（W14 新增：调同一个 useTodos，但状态与 /todos 互不相干，纯内存）
+        </li>
+        <li>
           <code>*</code> → 404 兜底页（未匹配的路径不再白屏）
         </li>
       </ul>

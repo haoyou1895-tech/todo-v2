@@ -18,7 +18,13 @@ interface TodoItemProps {
   readonly todo: Todo;
   readonly onToggle: (id: number) => void;
   readonly onRemove: (id: number) => void;
-  readonly onEdit: (id: number) => void;
+  /**
+   * W14：改成可选。
+   * 起因是 ArchivePage 只要「加一条、点一下、删掉」三件事，没有编辑能力。
+   * 两条路：要么给演示页塞一个什么都不做的空函数（按钮在、点了没反应，等于骗人），
+   * 要么让按钮自己看「有没有人给我这个能力」—— 选了后者，一个问号换掉一个假按钮。
+   */
+  readonly onEdit?: (id: number) => void;
 }
 
 function TodoItem({ todo, onToggle, onRemove, onEdit }: TodoItemProps) {
@@ -29,18 +35,20 @@ function TodoItem({ todo, onToggle, onRemove, onEdit }: TodoItemProps) {
     >
       <span className="todo-list__text">{todo.text}</span>
 
-      <button
-        className="todo-list__edit"
-        type="button"
-        aria-label={`修改：${todo.text}`}
-        onClick={(event) => {
-          // 不加这一句，点「改」会先冒泡到 li，顺手把状态切了 —— 这是事件冒泡最典型的坑
-          event.stopPropagation();
-          onEdit(todo.id);
-        }}
-      >
-        改
-      </button>
+      {onEdit !== undefined && (
+        <button
+          className="todo-list__edit"
+          type="button"
+          aria-label={`修改：${todo.text}`}
+          onClick={(event) => {
+            // 不加这一句，点「改」会先冒泡到 li，顺手把状态切了 —— 这是事件冒泡最典型的坑
+            event.stopPropagation();
+            onEdit(todo.id);
+          }}
+        >
+          改
+        </button>
+      )}
 
       <button
         className="todo-list__del"

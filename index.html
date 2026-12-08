@@ -323,6 +323,22 @@
 
     .page-card__path { color: var(--danger); }
 
+    /*
+      W14：归档演示页的说明条。
+      用「左侧强调色竖线 + 软底色」而不是弹窗/浮层 —— 它要能出现在截图里，
+      证明这页是纯内存演示（截图是我这周唯一的证据载体，看不见的说明等于没写）。
+    */
+    .archive-hint {
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-sub);
+      background: var(--bg-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+    }
+
     code {
       padding: 1px 5px;
       font-family: "JetBrains Mono", Consolas, ui-monospace, monospace;
