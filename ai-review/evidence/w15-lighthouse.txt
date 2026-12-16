@@ -1,0 +1,14 @@
+Lighthouse 13.8.0  URL: https://todo-v5-api-59728.app.workbuddy.host/todos  formFactor: mobile  2026-12-16T06:43:41.371Z
+CATEGORY performance: 100
+CATEGORY accessibility: 93
+CATEGORY best-practices: 100
+AUDIT first-contentful-paint: display=0.9 s  numeric=859.51  (1)
+AUDIT largest-contentful-paint: display=0.9 s  numeric=859.51  (1)
+AUDIT total-blocking-time: display=0 ms  numeric=0  (1)
+AUDIT cumulative-layout-shift: display=0  numeric=0  (1)
+AUDIT speed-index: display=1.1 s  numeric=1077.0874280013554  (1)
+AUDIT interactive: display=0.9 s  numeric=859.51  (1)
+AUDIT max-potential-fid: display=50 ms  numeric=46  (1)
+EXTRA unused-javascript: Est savings of 127 KiB
+EXTRA total-byte-weight: Total size was 262 KiB
+EXTRA mainthread-work-breakdown: 0.3 s

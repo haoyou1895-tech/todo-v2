@@ -1,0 +1,22 @@
+线上部署 curl 验证（2026-12-16T06:45:58Z）
+BASE=https://todo-v5-api-59728.app.workbuddy.host
+（先访问分享链接 /?sharecode=VF23EDQVD4 换取会话 cookie __wb_rsc，之后请求带 Cookie）
+
+$ curl -H 'Cookie: __wb_rsc=***' BASE/todos
+→ HTTP 200  text/html; charset=utf-8  12527 bytes
+
+$ curl -H 'Cookie: __wb_rsc=***' BASE/api/todos
+[{"id":101,"text":"整理 W15 实验报告","completed":false},{"id":102,"text":"跑一遍 npm run build","completed":true},{"id":103,"text":"把 V5.0 部署上线","completed":false}]
+→ HTTP 200  application/json; charset=utf-8
+
+$ curl -H 'Cookie: __wb_rsc=***' BASE/api/stats
+{"total":3,"active":2,"done":1}
+→ HTTP 200  application/json; charset=utf-8
+
+$ curl -H 'Cookie: __wb_rsc=***' BASE/assets/not-exist.js
+404 Not Found
+→ HTTP 404  text/plain; charset=utf-8
+
+$ curl -H 'Cookie: __wb_rsc=***' BASE/api/not-exist
+{"error":"接口不存在：GET /api/not-exist"}
+→ HTTP 404  application/json; charset=utf-8

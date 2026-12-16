@@ -1,0 +1,6 @@
+===== typecheck =====
+
+> todo-ts@1.0.0 typecheck
+> tsc --noEmit
+
+EXIT=0

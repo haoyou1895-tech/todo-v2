@@ -1,0 +1,24 @@
+SHARE_LINK = https://todo-v5-api-59728.app.workbuddy.host/?sharecode=VF23EDQVD4
+
+PASS  A1 分享链接首访 HTTP 200，首页渲染出 3 个导航入口
+PASS  A2 根路径是首页（V5.0，不要求接口），可从导航进入 Todo 列表
+  截图：ai-review/images/w15-deploy-home.png
+PASS  B1 直接访问 /todos（History Fallback）HTTP 200，渲染 V5.0 页面而非 404
+PASS  B2 列表来自线上 /api/todos（3 条）
+PASS  B3 线上统计区：共 3 条 / 未完成 2 条 / 已完成 1 条
+  截图：ai-review/images/w15-deploy-todos.png
+PASS  B4 在 /todos 刷新一次：仍显示「Todo 列表 · V5.0」+ 3 条任务（SPA 回退 + API 都正常）
+  截图：ai-review/images/w15-deploy-todos-direct.png
+PASS  C1 直接访问 /archive：HTTP 200，渲染归档演示页（前端路由正常）
+PASS  D1 线上 GET /api/todos：200 + 3 条合法任务
+PASS  D2 线上 GET /api/stats：200 + {3,2,1}
+PASS  D3 线上 GET /api/not-exist：404 JSON（没有落到 index.html）
+PASS  D4 线上 GET /assets/missing-file.js：404（静态资源找不到不回退 index.html）
+PASS  E1 线上 POST 成功：列表出现「线上验证-部署后新增」（共 4 条）
+PASS  E2 刷新后新增的任务仍在（服务端内存存储，刷新不丢；localStorage 并未写入）
+PASS  E3 统计随新任务更新：共 4 条 / 未完成 3 条 / 已完成 1 条
+PASS  E4 清理验证数据：DELETE 后线上回到 3 条
+PASS  E5 清理后统计回到 {3,2,1}
+PASS  F1 全程控制台 0 条 error
+
+===== 结果：全部通过 (17/17) =====

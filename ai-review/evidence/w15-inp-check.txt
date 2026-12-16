@@ -1,0 +1,13 @@
+页面：https://todo-v5-api-59728.app.workbuddy.host/todos（线上，Edge headless，视口 920×760）
+采集：Event Timing API（type='event'，durationThreshold=16ms，按 interactionId 聚合，取每次交互最长事件）
+
+interactionId | 最长事件耗时(ms) | 事件类型
+9558          | 32               | pointerdown+pointerup+click
+9593          | 24               | pointerdown+pointerup+click
+
+PASS  INP-1 7 次点击里采到 ≥2 条带 interactionId 的交互事件（其余快于 16ms 阈值未派发）（实际 2 条）
+PASS  INP-2 最差一次交互延迟 ≤ 200ms（Web Vitals「good」阈值）（最差 32ms，平均 28ms）
+结论：页面共 7 次点击，Event Timing 记录到 2 条（≥16ms 的交互），最差 32ms（平均 28ms）→ 按 INP 判定标准属 good（≤200ms）。
+边界：这是单次实验室交互样本（5 次），不是 CrUX 的 P75 现场数据；新站上线不足 28 天拿不到 CrUX。
+
+===== 结果：全部通过 (2/2) =====
