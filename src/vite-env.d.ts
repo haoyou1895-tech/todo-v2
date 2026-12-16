@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_TITLE: string;
   readonly VITE_API_BASE: string;
   readonly VITE_API_PROXY_TARGET: string;
+  /** W15：API 基址（构建时注入）。不写：默认 '/api'，同源部署时不用改 */
+  readonly VITE_API_URL?: string;
 }
 
 interface ImportMeta {

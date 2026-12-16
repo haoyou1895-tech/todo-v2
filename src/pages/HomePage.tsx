@@ -19,22 +19,22 @@ export default function HomePage() {
 
   return (
     <section className="page-card">
-      <h1 className="page-card__title">Todo 列表 · V4.0 RC</h1>
+      <h1 className="page-card__title">Todo 列表 · V5.0</h1>
       <p className="page-card__theme-hint">
         当前主题：{theme === 'dark' ? '深色 dark' : '浅色 light'}（首页也能读到，说明 Provider 在 Routes 外面）
       </p>
 
-      <p className="page-card__desc">本周从「单页 Todo」升级成「多页应用」，功能一行没重写，只补了路由此前没有的东西：路径与页面的映射。</p>
+      <p className="page-card__desc">本周从「本地假数据」升级成「接上 Mock API 并部署上线」：列表与统计都来自接口，请求有加载 / 失败 / 重试，写操作防重复提交，整个站点作为一个 HTTP 服务对外提供。</p>
 
       <ul className="page-card__list">
         <li>
           <code>/</code> → 本页（HomePage）
         </li>
         <li>
-          <code>/todos</code> → Todo 页面（原 App 根组件整体迁入，状态与 localStorage 持久化原样保留）
+          <code>/todos</code> → Todo 页面（V5.0：GET /api/todos 拉取，POST / PUT / DELETE 写回接口；三态、重试、防重复提交）
         </li>
         <li>
-          <code>/archive</code> → 归档演示页（W14 新增：调同一个 useTodos，但状态与 /todos 互不相干，纯内存）
+          <code>/archive</code> → 归档演示页（W14 新增：纯内存本地 Hook，不访问接口）
         </li>
         <li>
           <code>*</code> → 404 兜底页（未匹配的路径不再白屏）

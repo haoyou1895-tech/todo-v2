@@ -7,20 +7,23 @@
  *
  * 刻意做小：没有筛选、没有持久化、没有归档流程，只有「加一条 / 点一下 / 删掉」。
  * 演示页一旦长出业务，它证明的东西就不纯粹了。
+ *
+ * W15：useTodos 接上 API 之后，这页改用 useLocalTodos（原 W14 的纯内存实现）。
+ * 理由：这页要证明的是「纯内存状态独立」，不是「再发一遍请求」——
+ * 如果它跟着走 API，它的数据会变成后端那份，就不再是独立演示页了。
  */
 
 import { useRef } from 'react';
 import { useTheme } from '../components/ThemeContext';
 import TodoForm from '../components/TodoForm';
 import TodoList from '../components/TodoList';
-import { useTodos } from '../hooks/useTodos';
+import { useLocalTodos } from '../hooks/useLocalTodos';
 
 export default function ArchivePage() {
   const { theme } = useTheme();
 
-  // 关键一行：这就是第二次独立的 useTodos 调用。
-  // 它内部的 useState 会新开一份 State —— 和 TodoPage 那份毫无关系（任务 3 的实证）。
-  const { todos, addTodo, toggleTodo, removeTodo } = useTodos([]);
+  // 关键一行：本地内存版 Hook —— 它内部的 useState 新开一份 State，和 TodoPage 那份毫无关系
+  const { todos, addTodo, toggleTodo, removeTodo } = useLocalTodos([]);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -33,7 +36,7 @@ export default function ArchivePage() {
   return (
     <div className="todo-app">
       <header className="todo-app__header">
-        <h1 className="todo-app__title">归档区（演示）· V4.0</h1>
+        <h1 className="todo-app__title">归档区（演示）· V5.0</h1>
       </header>
 
       <p className="todo-app__theme-hint">
@@ -41,7 +44,7 @@ export default function ArchivePage() {
       </p>
 
       <p className="archive-hint">
-        本页与 <code>/todos</code> 调用的是同一个 <code>useTodos</code>，但状态各自独立：
+        本页用的是本地内存版 Hook <code>useLocalTodos</code>，不访问接口：
         这里加的任务不会出现在 Todo 页，刷新即消失（纯内存，无持久化）。
       </p>
 

@@ -20,10 +20,12 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       proxy: {
         // 浏览器只看到 localhost:5173/api（同源），由 dev server 转发到后端
+        // W15：删掉了 W10 时的 rewrite（原来会把 /api 前缀剥掉再转发）——
+        // 现在 dev 与生产请求的是同一个路径 /api/todos，后端（server.mjs）按 /api 挂路由，
+        // dev 与线上没有第二套路径规则，不用记「开发时叫 /todos、线上叫 /api/todos」。
         '/api': {
           target: env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
         },
       },
     },

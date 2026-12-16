@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- 顺手补的：没有 favicon 时每次刷新控制台都会多一条 404，验证据此不干净 -->
   <link rel="icon" href="data:," />
-  <title>Todo 列表 · V4.0 React 重构版</title>
+  <title>Todo 列表 · V5.0（Mock API 上线版）</title>
   <style>
     /*
       W12：配色从「12 处硬编码的十六进制」收成一组 CSS 变量。
@@ -337,6 +337,111 @@
       background: var(--bg-soft);
       border-left: 3px solid var(--accent);
       border-radius: 6px;
+    }
+
+    /*
+      W15：请求生命周期落在界面上的四个块。
+      统计区（独立数据区域）、任务区加载/失败提示、操作失败提示条、按钮禁用态。
+      配色全部读 CSS 变量 → 深色主题下不用再写一份。
+    */
+    .stats-panel {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-sub);
+      background: var(--bg-soft);
+      border-radius: 8px;
+    }
+
+    .stats-panel__items {
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .stats-panel__items strong {
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    .stats-panel__state,
+    .stats-panel__error {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .stats-panel__error { color: var(--danger); }
+
+    .todo-state {
+      margin: 0 0 14px;
+      padding: 16px 12px;
+      font-size: 13.5px;
+      text-align: center;
+      color: var(--text-sub);
+      background: var(--bg-soft);
+      border-radius: 8px;
+    }
+
+    .todo-state--loading { color: var(--text-muted); }
+    .todo-state--error { color: var(--danger); }
+
+    .todo-state__msg {
+      margin: 0 0 10px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    .state-btn {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      color: var(--accent-text);
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .state-btn:hover { background: var(--accent-hover); }
+
+    .state-btn--inline {
+      margin-left: 8px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+    }
+
+    .todo-action-error {
+      margin: 0 0 12px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--danger);
+      word-break: break-all;
+      background: var(--bg-soft);
+      border-left: 3px solid var(--danger);
+      border-radius: 6px;
+    }
+
+    .todo-input-area__btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .todo-list__item.is-pending {
+      opacity: 0.6;
+      cursor: progress;
+    }
+
+    .todo-list__edit:disabled,
+    .todo-list__del:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     code {
