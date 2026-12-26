@@ -1,0 +1,16 @@
+
+> todo-ts@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 D:/...AAA学习/基于web的编程/web编程第10周/todo-ts
+
+ ✓ src/todo.ai-fixed.test.ts (5 tests) 4ms
+ ✓ src/todo.test.ts (29 tests) 7ms
+ ✓ src/legacy/processTodoAction.test.ts (9 tests) 5ms
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  15:21:31
+   Duration  648ms (transform 100ms, setup 0ms, collect 227ms, tests 16ms, environment 1ms, prepare 599ms)
+

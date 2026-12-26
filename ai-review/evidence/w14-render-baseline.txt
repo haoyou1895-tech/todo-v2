@@ -1,0 +1,34 @@
+phase = baseline
+验证对象 = npm run build 之后的 dist/ 产物（npm run preview，http://localhost:4173）
+
+列表已存在 3 条任务：["写周报","交作业","跑步"]
+
+--- 场景 1：输入框打字 5 个字符（每打一个字触发一次 setState） ---
+[render] TodoPage  0 次
+[render] TodoForm  5 次
+[render] TodoItem  0 次
+原始日志（最多 24 条）：
+  [render] TodoForm
+  [render] TodoForm
+  [render] TodoForm
+  [render] TodoForm
+  [render] TodoForm
+
+--- 场景 2：点击第 1 条任务切换完成态（State 真的变了，必须重渲染） ---
+[render] TodoPage  1 次
+[render] TodoForm  1 次
+[render] TodoItem  1 次
+原始日志（最多 24 条）：
+  [render] TodoPage
+  [render] TodoForm
+  [render] TodoItem 1796711286672 写周报
+
+--- 场景 3：新增 1 条任务（列表从 3 条变 4 条） ---
+[render] TodoPage  1 次
+[render] TodoForm  2 次
+[render] TodoItem  1 次
+原始日志（最多 24 条）：
+  [render] TodoForm
+  [render] TodoPage
+  [render] TodoForm
+  [render] TodoItem 1796711287437 新增一条

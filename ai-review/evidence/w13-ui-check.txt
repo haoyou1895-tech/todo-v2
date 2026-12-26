@@ -1,0 +1,101 @@
+===== W13 路由与工程构建验证（npm run preview，dist 产物）=====
+
+-- 场景 A：/ 首页
+PASS  A1 路径是 /
+        实际="/"
+        预期="/"
+PASS  A2 首页标题
+        实际="Todo 列表 · V4.0 RC"
+        预期="Todo 列表 · V4.0 RC"
+PASS  A3 导航高亮只有「首页」
+        实际=["首页"]
+        预期=["首页"]
+PASS  A4 首页有进入 Todo 的 Link  →  实际=true
+     ↑ 图已存 ai-review/images/w13-home.png
+
+-- 场景 B：点导航切页（SPA 导航 vs 整页导航）
+PASS  B1 切到 /todos
+        实际="/todos"
+        预期="/todos"
+PASS  B2 整页刷新探针仍在（说明是 SPA 导航）
+        实际="alive"
+        预期="alive"
+PASS  B3 导航高亮切到「Todo 列表」
+        实际=["Todo 列表"]
+        预期=["Todo 列表"]
+PASS  B4 Todo 页渲染出来了（.todo-app 存在）  →  实际=true
+PASS  B5 列表数据来自 localStorage
+        实际=["读完第 13 周课件","接上 React Router 并跑通构建"]
+        预期=["读完第 13 周课件","接上 React Router 并跑通构建"]
+PASS  B6 对照：location.href 跳转后探针与标记全部丢失（整页刷新清空内存）
+        实际={"probe":null,"mark":null}
+        预期={"probe":null,"mark":null}
+
+-- 场景 C：切到首页再回 /todos（组件被卸载后靠 localStorage 恢复）
+PASS  C0 点主题按钮后 data-theme
+        实际="dark"
+        预期="dark"
+PASS  C1 回到首页
+        实际="/"
+        预期="/"
+PASS  C2 主题跨页保持（首页 hint 也读到了 dark）
+        实际="dark"
+        预期="dark"
+PASS  C3 首页文案里写着「深色 dark」  →  实际=true
+PASS  C4 回到 Todo 页，两条任务都还在
+        实际=["读完第 13 周课件","接上 React Router 并跑通构建"]
+        预期=["读完第 13 周课件","接上 React Router 并跑通构建"]
+PASS  C5 主题仍是深色
+        实际="dark"
+        预期="dark"
+
+-- 场景 D：刷新 / 前进后退
+PASS  D1 在 /todos 刷新后仍是 /todos（不是 404、不是首页）
+        实际="/todos"
+        预期="/todos"
+PASS  D2 刷新后数据仍在
+        实际=["读完第 13 周课件","接上 React Router 并跑通构建"]
+        预期=["读完第 13 周课件","接上 React Router 并跑通构建"]
+PASS  D3 后退回到首页
+        实际="/"
+        预期="/"
+PASS  D4 前进回到 /todos
+        实际="/todos"
+        预期="/todos"
+
+-- 场景 E：未知路径
+PASS  E 未匹配路径 /no-such-page → 404 页
+        实际={"path":"/no-such-page","code":"404"}
+        预期={"path":"/no-such-page","code":"404"}
+PASS  E 未匹配路径 /todos/123 → 404 页
+        实际={"path":"/todos/123","code":"404"}
+        预期={"path":"/todos/123","code":"404"}
+PASS  E 未匹配路径 /abc/def → 404 页
+        实际={"path":"/abc/def","code":"404"}
+        预期={"path":"/abc/def","code":"404"}
+PASS  E4 404 页把当前路径显示出来了  →  实际=true
+
+-- 场景 F：原有 Todo 功能与筛选
+PASS  F1 添加任务后列表
+        实际=["读完第 13 周课件","接上 React Router 并跑通构建","路由上线后补一条"]
+        预期=["读完第 13 周课件","接上 React Router 并跑通构建","路由上线后补一条"]
+PASS  F2 筛「未完成」只留两条
+        实际=["接上 React Router 并跑通构建","路由上线后补一条"]
+        预期=["接上 React Router 并跑通构建","路由上线后补一条"]
+PASS  F3 切换完成态生效（完成项 1 → 2）
+        实际=2
+        预期=2
+
+-- 场景 G：切页 = 卸载 + 重建（内存状态丢、持久化数据留）
+PASS  G1 输入框里未提交的草稿没了（useState 随卸载重置）
+        实际=""
+        预期=""
+PASS  G2 已提交的任务还在（靠 localStorage 恢复，不是靠内存）
+        实际=["读完第 13 周课件","接上 React Router 并跑通构建","路由上线后补一条"]
+        预期=["读完第 13 周课件","接上 React Router 并跑通构建","路由上线后补一条"]
+
+PASS  H1 全程控制台 error 数量
+        实际=0
+        预期=0
+
+===== 结果：全部通过 =====

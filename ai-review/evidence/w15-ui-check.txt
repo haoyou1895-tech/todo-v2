@@ -1,0 +1,69 @@
+PASS  A1 列表来自 GET /api/todos（3 条初始任务）
+PASS  A2 统计区来自 GET /api/stats（共 3 条 / 未完成 2 条 / 已完成 1 条）
+PASS  A3 页面标题（V5.0）
+  截图：ai-review/images/w15-list-from-api.png
+PASS  A4 切筛选「未完成」：显示 2 条未完成任务（筛选与列表一致）
+PASS  A5 服务端新增的数据刷新后可见（数据来自 API，不是本地假数据）
+PASS  A6 页面不再写 localStorage（数据源在后端，localStorage 里没有 todos 键）
+PASS  A7 正常路径控制台 0 条 error
+
+PASS  B1 请求在途：显示「任务加载中…」而不是空白
+  截图：ai-review/images/w15-loading.png
+PASS  B2 响应回来后列表出现、loading 消失
+
+PASS  C1 HTTP 500 → 显示「任务加载失败：HTTP 500…」，不是空白也不是“暂无待办”
+        文案：任务加载失败：HTTP 500：服务器内部错误（Mock 注入 500）
+PASS  C2 失败时列表与输入表单都不渲染（只留错误 + 重试按钮）
+  截图：ai-review/images/w15-error-500.png
+PASS  C3 点「重试」重新发起 GET → 列表恢复 3 条
+PASS  C4 重试成功后错误区消失
+
+PASS  D1 返回 HTML（非合法 JSON）→ 提示解析失败（文案含「不是合法 JSON」）
+        文案：任务加载失败：返回内容不是合法 JSON
+  截图：ai-review/images/w15-error-parse.png
+PASS  D2 结构不符（{ ok: true, items: [] } 不是数组）→ 提示数据结构不符（文案含「数据结构不符」）
+        文案：任务加载失败：返回数据结构不符：应为任务数组
+PASS  D3 HTTP 200 + ok:false（业务错误）→ 提示业务处理失败（文案含「业务处理失败」）
+        文案：任务加载失败：Mock：业务处理失败（注入）
+
+PASS  E1 提交在途：按钮 disabled、文案变「添加中…」
+  截图：ai-review/images/w15-submitting.png
+PASS  E2 同一帧连发 3 次提交，实际只发出 1 个 POST
+PASS  E3 提交成功后输入框清空、列表里只有 1 条新任务（共 4 条）
+PASS  E4 服务端也只有一条：GET /api/todos 总数 4
+PASS  E5 统计区随写操作刷新（revision 触发重拉）：共 4 条 / 未完成 3 条 / 已完成 1 条
+
+PASS  F1 操作在途：该行进入 is-pending（按钮禁用、整行半透明）
+  截图：ai-review/images/w15-pending.png
+PASS  F2 同帧连点第一行 3 次，只发出 1 个 PUT
+PASS  F3 第一行切换成已完成（class 含 done，文本没变）
+PASS  F3b 统计随切换完成态刷新：共 3 条 / 未完成 1 条 / 已完成 2 条
+PASS  F4 PUT { text } 修改文本：第一条变成「修改后的任务名」
+PASS  F5 修改只发出 1 个 PUT
+PASS  F6 DELETE 204：第三条从列表消失，剩 2 条
+PASS  F7 删除只发出 1 个 DELETE
+PASS  F8 服务端同步删除：GET /api/todos 剩 2 条
+PASS  F9 PUT 500 → 操作失败提示条含「切换状态失败：HTTP 500」，列表仍保留 2 条（不整页空白）
+        文案：切换状态失败：HTTP 500：服务器内部错误（Mock 注入 500）知道了
+  截图：ai-review/images/w15-action-error.png
+PASS  F10 点「知道了」关闭提示条
+
+PASS  G1 stats 500 → 统计区显示「统计加载失败：HTTP 500…」
+        文案：统计加载失败：HTTP 500：服务器内部错误（Mock 注入 500） 重试统计
+PASS  G2 同时任务区照常渲染 3 条任务（部分失败不整页空白）
+PASS  G3 任务区没有进入错误状态
+PASS  G4 统计失败时输入表单仍可用
+  截图：ai-review/images/w15-stats-fail.png
+PASS  G5 点「重试统计」→ 只重拉 stats，统计区恢复
+
+PASS  H1 第 1 次 GET 被拖慢 1200ms，页面留在「任务加载中…」
+PASS  H2 回到 /todos：列表来自第 2 次请求（3 条 API 数据）
+PASS  H3 等第 1 次请求的 1200ms 过去：旧响应「旧请求结果-不应出现」没有覆盖新数据
+PASS  H4 取消旧请求不产生错误提示（abort 不是故障）
+PASS  H5 第 2 次请求后的统计区仍与列表一致（共 3 条）
+
+PASS  I1 /archive 标题（V5.0）
+PASS  I2 归档页能加任务（本地内存 Hook 不需要后端）
+PASS  I3 归档页的「归档页内存任务」不出现在 /todos（两页数据源隔离）
+
+===== 结果：全部通过 (45/45) =====

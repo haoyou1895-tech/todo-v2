@@ -1,0 +1,31 @@
+BASE = http://localhost:8080
+
+PASS  A1 GET /api/todos → 200，返回 3 条初始任务
+PASS  A2 列表每条都是合法 Todo 结构（id:number / text:string / completed:boolean）
+        响应：[{"id":101,"text":"整理 W15 实验报告","completed":false},{"id":102,"text":"跑一遍 npm run build","completed":true},{"id":103,"text":"把 V5.0 部署上线","completed":false}]
+PASS  A3 GET /api/stats → 200 { total:3, active:2, done:1 }
+PASS  A4 POST /api/todos → 201，返回服务端分配 id 的那条
+PASS  A5 POST 空文本 → 200 { ok:false, error }（业务错误，不是 HTTP 错误）
+PASS  A6 PUT /api/todos/104 { completed:true } → 200 completed=true
+PASS  A7 PUT /api/todos/104 { text } → 200 text 已更新
+PASS  A8 DELETE /api/todos/104 → 204，body 为空（不能当 JSON 解析）
+PASS  A9 删除不存在的 id → 404 { error }
+PASS  A10 不支持的接口方法（GET /api/todos/101）→ 405 JSON（不会落到 index.html）
+PASS  A11 增删改后列表回到初始 3 条
+
+PASS  B1 x-mock-mode:500 → HTTP 500 + JSON 错误体（response.ok=false）
+PASS  B2 x-mock-mode:404 → HTTP 404
+PASS  B3 x-mock-mode:bad-shape → HTTP 200 但结构是对象不是数组
+PASS  B4 x-mock-mode:biz-error → HTTP 200 { ok:false, error }（业务错误）
+PASS  B5 x-mock-mode:bad-json → HTTP 200 但 body 是 HTML（res.json() 抛 SyntaxError）
+PASS  B6 x-mock-mode:stats-500 → stats 500、同一请求头下 todos 仍 200（两接口独立）
+PASS  B7 x-mock-mode:delay:300 → 200 且耗时 ≥ 280ms（延迟注入生效）
+        实测耗时=311ms
+
+PASS  C1 GET /todos（前端路由）→ 200 text/html，返回 index.html
+PASS  C2 GET /archive（前端路由）→ 200 index.html
+PASS  C3 GET /assets/does-not-exist.js → 404 纯文本，不回退 index.html
+PASS  C4 GET /api/not-exist → 404 JSON
+PASS  C5 GET / → 200 index.html
+
+===== 结果：全部通过 (23/23) =====

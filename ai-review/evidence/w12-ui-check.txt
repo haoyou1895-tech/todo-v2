@@ -1,0 +1,32 @@
+=== W12 UI 行为验证（Edge + playwright-core，viewport 920x500 @2x）===
+PASS  A1 无存储记录 + 系统浅色：html[data-theme]  →  实际="light"  预期="light"
+PASS  A2 浅色主题下 body 背景  →  实际="rgb(245, 246, 248)"  预期="rgb(245, 246, 248)"
+PASS  B1 列表渲染两条任务  →  实际=["写 W12 协作记录","验证主题持久化"]  预期=["写 W12 协作记录","验证主题持久化"]
+PASS  B2 第一条已完成（删除线）  →  实际="line-through"  预期="line-through"
+PASS  B3 写入后 todos 已落盘  →  实际=2  预期=2
+截图：ai-review/images/w12-light.png
+PASS  C1 切换后 html[data-theme]  →  实际="dark"  预期="dark"
+PASS  C2 深色主题下 body 背景  →  实际="rgb(20, 22, 26)"  预期="rgb(20, 22, 26)"
+PASS  C3 切换后 localStorage.theme  →  实际="dark"  预期="dark"
+PASS  C4 按钮 aria-pressed（深色=true）  →  实际="true"  预期="true"
+PASS  C5 按钮文案随主题变（切到浅色）  →  实际="☀️ 切到浅色"  预期="☀️ 切到浅色"
+PASS  C6 页面上 Context 提示文案  →  实际=true  预期=true
+PASS  C7 切主题不影响 todos  →  实际=["写 W12 协作记录","验证主题持久化"]  预期=["写 W12 协作记录","验证主题持久化"]
+截图：ai-review/images/w12-dark.png
+PASS  D1 刷新后仍是 dark（持久化生效）  →  实际="dark"  预期="dark"
+PASS  D2 刷新后任务还在  →  实际=["写 W12 协作记录","验证主题持久化"]  预期=["写 W12 协作记录","验证主题持久化"]
+PASS  D3 刷新后完成态还在  →  实际=true  预期=true
+截图：ai-review/images/w12-persist.png
+PASS  E1 无存储记录 + 系统深色：初始就是 dark  →  实际="dark"  预期="dark"
+PASS  F 脏数据(对象) → 回退空列表提示  →  实际="暂无待办，添加一条吧"  预期="暂无待办，添加一条吧"
+PASS  F 脏数据(数字) → 回退空列表提示  →  实际="暂无待办，添加一条吧"  预期="暂无待办，添加一条吧"
+PASS  F 脏数据(字符串) → 回退空列表提示  →  实际="暂无待办，添加一条吧"  预期="暂无待办，添加一条吧"
+PASS  F 脏数据(字面量 null) → 回退空列表提示  →  实际="暂无待办，添加一条吧"  预期="暂无待办，添加一条吧"
+PASS  F 脏数据(损坏 JSON) → 回退空列表提示  →  实际="暂无待办，添加一条吧"  预期="暂无待办，添加一条吧"
+PASS  G1 首屏读到了预置数据  →  实际=["测试任务"]  预期=["测试任务"]
+PASS  G2 首屏之后 localStorage 没被覆盖成空数组  →  实际="[{\"id\":1,\"text\":\"测试任务\",\"completed\":false}]"  预期="[{\"id\":1,\"text\":\"测试任务\",\"completed\":false}]"
+PASS  G3 主题也按预置值渲染（light）  →  实际="light"  预期="light"
+截图：ai-review/images/w12-no-overwrite.png
+PASS  H1 控制台 error 数量  →  实际=0  预期=0
+
+=== 结果：全部通过 ===
